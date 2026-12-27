@@ -8,6 +8,7 @@ spark = (
     SparkSession.builder
     .appName("batch-load")
     .config("spark.sql.session.timeZone", "UTC")
+    .config("spark.driver.memory", "4g")
     .getOrCreate()
 )
 
@@ -30,5 +31,12 @@ ratings = ratings.withColumn("year", F.year("event_time"))
 
 ratings.printSchema()
 ratings.show(5)
+
+# TODO 4: save the table
+ratings.write.mode("overwrite").partitionBy("year").parquet("data/parquet/ratings")
+
+# TODO 5: read it back and count the rows
+saved = spark.read.parquet("data/parquet/ratings")
+print("Rows saved:", saved.count())
 
 spark.stop()
