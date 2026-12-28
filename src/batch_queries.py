@@ -53,7 +53,11 @@ top_genres = spark.sql("""
     ORDER BY year DESC
 """)
 
-top_genres.show(10)
+top_movies.show(truncate=False)
+top_genres.show(50)
+
+top_movies.coalesce(1).write.mode("overwrite").parquet("data/results/top_movies")
+top_genres.coalesce(1).write.mode("overwrite").parquet("data/results/top_genres")
 
 
 
