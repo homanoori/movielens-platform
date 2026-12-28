@@ -29,6 +29,34 @@ top_movies = spark.sql("""
     LIMIT 10
 """)
 
-top_movies.show(truncate=False)
+movie_genres = spark.sql("""
+    SELECT movieId, explode(split(genres, '[|]')) AS genre
+    FROM movies
+""")
+movie_genres.createOrReplaceTempView("movie_genres")
+
+genre_counts = spark.sql("""
+    SELECT r.year, g.genre, COUNT(*) AS num_ratings 
+    FROM ratings r
+    JOIN movie_genres g ON r.movieId = g.movieId
+    GROUP BY g.genre, r.year
+    ORDER BY num_ratings DESC
+""")
+genre_counts.createOrReplaceTempView("genre_counts")
+
+top_genres = spark.sql("""
+    SELECT year, 
+        MAX_BY(genre, num_ratings) AS top_genre,
+        MAX(num_ratings) AS num_ratings
+    FROM genre_counts
+    GROUP BY year
+    ORDER BY year DESC
+""")
+
+top_genres.show(10)
+
+
+
+
 
 spark.stop()
